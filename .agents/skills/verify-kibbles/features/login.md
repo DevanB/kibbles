@@ -31,7 +31,7 @@ Preconditions:
 - **User submits invalid password in browser →** `--filter="shows an error when login credentials are invalid"` (same file) → stays `/login`, sees `__('auth.failed')`, guest
 - **2FA user →** Feature `redirects to two-factor challenge when enabled` → `two-factor.login`
 - **2FA user in browser →** `--filter="challenges a two-factor user" tests/Browser/SessionTest.php` → password submit → `/two-factor-challenge` → recovery code → `/dashboard`
-- **Lockout →** Feature `throttles login attempts after too many failures` (same Feature file) → 5 failures, then `auth.throttle`
+- **Lockout →** Feature `throttles login attempts after too many failures` (same Feature file) → 5 failures, then session error containing **Too many login attempts** (`__('auth.throttle')`)
 - **Home hop →** `php artisan test --compact --filter="sends guests from home to login" tests/Browser/HomeTest.php`
 
 There is **no** Feature test that asserts `canRegister: true` on the login page. The true path is Browser LayoutTest (Sign up visible after `Feature::define`).
