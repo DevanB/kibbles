@@ -74,13 +74,18 @@ curl -sS -D - -o /tmp/kibbles-share.json \
   -d '{"url":"https://example.com/from-share"}' \
   "$BASE/api/links"
 # expect HTTP/1.1 201 or 200. Inspect the JSON file. Do not cat secrets.
-curl -sS -o /dev/null -w "%{http_code}\n" "$BASE/api/links"
-# expect 401 (no Authorization)
+curl -sS -o /dev/null -w "%{http_code}\n" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com/from-share"}' \
+  "$BASE/api/links"
+# expect 401 (POST, no Authorization). GET /api/links is 405 — the route is POST-only.
 ```
 
 ## Gotchas
 
 - Laravel prefixes `routes/api.php` with `/api`. The path is `/api/links`, not `/links`.
+- `GET /api/links` is **405**. The unauthenticated probe must POST JSON; a bare curl (GET) is not the 401 case.
 - Session cookies and `actingAs()` do not authenticate this route. Only the share Bearer token does.
 - The read token (`KIBBLES_API_TOKEN`) is rejected. The two secrets must stay different.
 - `User::sole()` means this API is for a single-owner install.
